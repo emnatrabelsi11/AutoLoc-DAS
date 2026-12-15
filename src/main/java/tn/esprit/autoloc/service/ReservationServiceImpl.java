@@ -119,12 +119,12 @@ public class ReservationServiceImpl implements IReservationService {
     // ================= méthodes utilitaires =================
 
     // montant = tarif journalier x nombre de jours (au moins 1 jour)
-    private BigDecimal calculerMontant(Vehicule vehicule, LocalDate dateDebut, LocalDate dateFin) {
+    private static BigDecimal calculerMontant(Vehicule vehicule, LocalDate dateDebut, LocalDate dateFin) {
         long nbJours = Math.max(1, ChronoUnit.DAYS.between(dateDebut, dateFin));
         return vehicule.getTarifJournalier().multiply(BigDecimal.valueOf(nbJours));
     }
 
-    private void verifierDates(LocalDate dateDebut, LocalDate dateFin) {
+    private static void verifierDates(LocalDate dateDebut, LocalDate dateFin) {
         if (dateFin.isBefore(dateDebut)) {
             throw new IllegalArgumentException("La date de fin ne peut pas précéder la date de début");
         }

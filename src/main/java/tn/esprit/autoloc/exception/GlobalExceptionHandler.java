@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.exception;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -66,8 +67,8 @@ public class GlobalExceptionHandler {
                 "Conflit avec les données existantes : valeur déjà utilisée ou ressource encore liée", null);
     }
 
-    private ResponseEntity<ErreurResponse> reponse(HttpStatus statut, String message, Map<String, String> erreurs) {
+    private static ResponseEntity<ErreurResponse> reponse(HttpStatus statut, String message, Map<String, String> erreurs) {
         return ResponseEntity.status(statut)
-                .body(new ErreurResponse(statut.value(), message, LocalDateTime.now(), erreurs));
+                .body(new ErreurResponse(statut.value(), message, LocalDateTime.now(ZoneId.systemDefault()), erreurs));
     }
 }

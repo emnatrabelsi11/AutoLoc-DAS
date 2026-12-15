@@ -59,7 +59,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Maintenance", id));
     }
 
-    private void verifierDates(MaintenanceRequestDTO dto) {
+    private static void verifierDates(MaintenanceRequestDTO dto) {
         if (dto.getDateFin() != null && dto.getDateFin().isBefore(dto.getDateDebut())) {
             throw new IllegalArgumentException("La date de fin ne peut pas précéder la date de début");
         }

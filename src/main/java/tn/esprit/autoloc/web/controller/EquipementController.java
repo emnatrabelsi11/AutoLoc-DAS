@@ -3,7 +3,6 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -38,20 +37,16 @@ public class EquipementController {
     }
 
     @Operation(summary = "Consulter un équipement")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Équipement trouvé"),
-            @ApiResponse(responseCode = "404", description = "Équipement introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Équipement trouvé")
+    @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     @GetMapping("/{id}")
     public EquipementResponseDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return equipementService.findById(id);
     }
 
     @Operation(summary = "Créer un équipement")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Équipement créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides")
-    })
+    @ApiResponse(responseCode = "201", description = "Équipement créé")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EquipementResponseDTO create(@Valid @RequestBody EquipementRequestDTO dto) {
@@ -59,11 +54,9 @@ public class EquipementController {
     }
 
     @Operation(summary = "Modifier un équipement")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Équipement modifié"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Équipement introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Équipement modifié")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    @ApiResponse(responseCode = "404", description = "Équipement introuvable")
     @PutMapping("/{id}")
     public EquipementResponseDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
                                  @Valid @RequestBody EquipementRequestDTO dto) {
@@ -71,11 +64,9 @@ public class EquipementController {
     }
 
     @Operation(summary = "Supprimer un équipement")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Équipement supprimé"),
-            @ApiResponse(responseCode = "404", description = "Équipement introuvable"),
-            @ApiResponse(responseCode = "409", description = "Équipement encore lié à d'autres données")
-    })
+    @ApiResponse(responseCode = "204", description = "Équipement supprimé")
+    @ApiResponse(responseCode = "404", description = "Équipement introuvable")
+    @ApiResponse(responseCode = "409", description = "Équipement encore lié à d'autres données")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {

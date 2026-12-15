@@ -3,7 +3,6 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
@@ -41,20 +40,16 @@ public class ContratController {
     }
 
     @Operation(summary = "Consulter un contrat")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Contrat trouvé"),
-            @ApiResponse(responseCode = "404", description = "Contrat introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Contrat trouvé")
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @GetMapping("/{id}")
     public ContratDTO findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return contratService.findById(id);
     }
 
     @Operation(summary = "Créer un contrat")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Contrat créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides")
-    })
+    @ApiResponse(responseCode = "201", description = "Contrat créé")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ContratDTO create(@Valid @RequestBody ContratRequestDTO dto) {
@@ -62,11 +57,9 @@ public class ContratController {
     }
 
     @Operation(summary = "Modifier un contrat")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Contrat modifié"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Contrat introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Contrat modifié")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @PutMapping("/{id}")
     public ContratDTO update(@Parameter(description = "Identifiant") @PathVariable Long id,
                                  @Valid @RequestBody ContratRequestDTO dto) {
@@ -74,11 +67,9 @@ public class ContratController {
     }
 
     @Operation(summary = "Supprimer un contrat")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Contrat supprimé"),
-            @ApiResponse(responseCode = "404", description = "Contrat introuvable"),
-            @ApiResponse(responseCode = "409", description = "Contrat encore lié à d'autres données")
-    })
+    @ApiResponse(responseCode = "204", description = "Contrat supprimé")
+    @ApiResponse(responseCode = "404", description = "Contrat introuvable")
+    @ApiResponse(responseCode = "409", description = "Contrat encore lié à d'autres données")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
@@ -88,10 +79,8 @@ public class ContratController {
     // ================= Atelier 7 : affectation =================
 
     @Operation(summary = "Affecter un contrat (date de signature) à une réservation (dates de début et de fin)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Contrat affecté à la réservation"),
-            @ApiResponse(responseCode = "404", description = "Aucun contrat libre ou aucune réservation sans contrat")
-    })
+    @ApiResponse(responseCode = "200", description = "Contrat affecté à la réservation")
+    @ApiResponse(responseCode = "404", description = "Aucun contrat libre ou aucune réservation sans contrat")
     @PutMapping("/affecter-reservation")
     public ContratDTO affecterContratAReservation(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSignature,

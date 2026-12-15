@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -95,7 +96,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
         Maintenance maintenance = new Maintenance();
         maintenance.setDescription(description);
-        maintenance.setDateDebut(LocalDate.now());
+        maintenance.setDateDebut(LocalDate.now(ZoneId.systemDefault()));
         maintenance.setVehicule(vehicule);
         maintenanceRepository.save(maintenance);
 
