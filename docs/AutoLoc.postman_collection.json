@@ -182,14 +182,121 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Supprimer un contrat déjà supprimé",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats/{{contratId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats",
+								"{{contratId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier un contrat inexistant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats/9999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats",
+								"9999"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateSignature\": \"2026-11-02\", \"montantTotal\": 520.00, \"valide\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer un contrat (refusé, montant négatif)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateSignature\": \"2026-11-02\", \"montantTotal\": -50, \"valide\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
 				}
 			]
 		},
 		{
-			"name": "Clients",
+			"name": "Paiements",
 			"item": [
 				{
-					"name": "Lister les clients",
+					"name": "Lister les paiements",
 					"event": [
 						{
 							"listen": "test",
@@ -206,20 +313,20 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/clients",
+							"raw": "{{baseUrl}}/api/paiements",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"clients"
+								"paiements"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Consulter un client inexistant",
+					"name": "Consulter un paiement inexistant",
 					"event": [
 						{
 							"listen": "test",
@@ -236,13 +343,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/clients/9999",
+							"raw": "{{baseUrl}}/api/paiements/9999",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"clients",
+								"paiements",
 								"9999"
 							]
 						}
@@ -250,14 +357,13 @@
 					"response": []
 				},
 				{
-					"name": "Créer un client",
+					"name": "Créer un paiement (refusé)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.environment.set(\"clientId\", pm.response.json().idClient);"
+									"pm.test(\"Statut 405\", () => pm.response.to.have.status(405));"
 								],
 								"type": "text/javascript",
 								"packages": {}
@@ -269,7 +375,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"Trabelsi\", \"prenom\": \"Amine\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"22000000\", \"numPermis\": \"P{{$randomInt}}\", \"dateInscription\": \"2026-10-28\" }",
+							"raw": "{ \"montant\": 100.00, \"datePaiement\": \"2026-11-02\", \"modePaiement\": \"CARTE\" }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -277,20 +383,267 @@
 							}
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/clients",
+							"raw": "{{baseUrl}}/api/paiements",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"clients"
+								"paiements"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Modifier un client",
+					"name": "Créer un contrat avec ses paiements",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
+									"pm.test(\"2 paiements\", () => pm.expect(pm.response.json().paiements.length).to.eql(2));\r",
+									"pm.environment.set(\"contratId\", pm.response.json().idContrat);\r",
+									"pm.environment.set(\"paiementId\", pm.response.json().paiements[0].idPaiement);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"dateSignature\": \"2026-11-02\",\r\n  \"montantTotal\": 480.00,\r\n  \"valide\": true,\r\n  \"paiements\": [\r\n    { \"montant\": 150.00, \"datePaiement\": \"2026-11-02\", \"modePaiement\": \"CARTE\" },\r\n    { \"montant\": 330.00, \"datePaiement\": \"2026-11-06\", \"modePaiement\": \"VIREMENT\" }\r\n  ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier ce contrat sans ses paiements",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Paiements conservés\", () => pm.expect(pm.response.json().paiements.length).to.eql(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats/{{contratId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats",
+								"{{contratId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateSignature\": \"2026-11-02\", \"montantTotal\": 520.00, \"valide\": true }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consulter un paiement du contrat",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/paiements/{{paiementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"paiements",
+								"{{paiementId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Supprimer le contrat et ses paiements",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/contrats/{{contratId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"contrats",
+								"{{contratId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consulter le paiement après suppression du contrat",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/paiements/{{paiementId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"paiements",
+								"{{paiementId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Agences",
+			"item": [
+				{
+					"name": "Lister les agences",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/agences",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"agences"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une agence",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
+									"pm.environment.set(\"agenceId\", pm.response.json().idAgence);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"nom\": \"AutoLoc Tunis\", \"ville\": \"Tunis\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/agences",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"agences"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier une agence",
 					"event": [
 						{
 							"listen": "test",
@@ -309,7 +662,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"Trabelsi\", \"prenom\": \"Imen\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"95600302\", \"numPermis\": \"P{{$randomInt}}\", \"dateInscription\": \"2026-10-28\" }",
+							"raw": "{ \"nom\": \"AutoLoc Tunis\", \"ville\": \"Bizerte\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -317,357 +670,57 @@
 							}
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/clients/{{clientId}}",
+							"raw": "{{baseUrl}}/api/agences/{{agenceId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"clients",
-								"{{clientId}}"
+								"agences",
+								"{{agenceId}}"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Supprimer  un client",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/clients/{{clientId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"clients",
-								"{{clientId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer un client (refusé)",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"nom\": \"\", \"prenom\": \"\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"22000000\", \"numPermis\": \"P{{$randomInt}}\", \"dateInscription\": \"2026-10-28\" }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/clients",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"clients"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Maintenances",
-			"item": [
-				{
-					"name": "Lister les maintenances",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
+					"name": "Consulter une agence inexistante",
 					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/maintenances",
+							"raw": "{{baseUrl}}/api/agences/9999",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"maintenances"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Consulter une maintenance inexistante",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maintenances/9999",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maintenances",
+								"agences",
 								"9999"
 							]
 						}
 					},
-					"response": []
-				},
-				{
-					"name": "Créer un maintenance",
+					"response": [],
 					"event": [
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.environment.set(\"maintenanceId\", pm.response.json().idMaintenance);"
-								],
 								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"2026-11-01\", \"dateFin\": \"2026-11-03\", \"description\": \"Vidange\",\r\n  \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maintenances",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maintenances"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Modifier une maintenance",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"2026-11-01\", \"dateFin\": \"2026-11-03\", \"description\": \"Visite\",\r\n  \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maintenances/{{maintenanceId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maintenances",
-								"{{maintenanceId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Supprimer  une maintenance",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/maintenances/{{maintenanceId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maintenances",
-								"{{maintenanceId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer une maintenance (refusé)",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"2026-11-01\", \"dateFin\": \"2026-11-03\", \"description\": \"\",\r\n  \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/maintenances",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"maintenances"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Reservations",
-			"item": [
-				{
-					"name": "Lister les reservations",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/reservations",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"reservations"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Consulter une reservation inexistante",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
 								"exec": [
 									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
-								],
-								"type": "text/javascript",
-								"packages": {}
+								]
 							}
 						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/reservations/9999",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"reservations",
-								"9999"
-							]
-						}
-					},
-					"response": []
+					]
 				},
 				{
-					"name": "Créer une reservation",
+					"name": "Créer une agence invalide",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.environment.set(\"reservationId\", pm.response.json().idReservation);"
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
 								],
 								"type": "text/javascript",
 								"packages": {}
@@ -679,7 +732,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"2026-11-10\", \"dateFin\": \"2026-11-15\", \"statut\": \"EN_ATTENTE\",\r\n  \"client\": { \"idClient\": {{clientId}} }, \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
+							"raw": "{ \"nom\": \"\", \"ville\": \"Tunis\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -687,112 +740,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/reservations",
+							"raw": "{{baseUrl}}/api/agences",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"reservations"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Modifier une reservations",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"2026-11-10\", \"dateFin\": \"2026-11-20\", \"statut\": \"EN_ATTENTE\",\r\n  \"client\": { \"idClient\": {{clientId}} }, \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"reservations",
-								"{{reservationId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Supprimer  une reservation",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"reservations",
-								"{{reservationId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer une reservation (refusé)",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"dateDebut\": \"\", \"dateFin\": \"2026-11-15\", \"statut\": \"EN_ATTENTE\",\r\n  \"client\": { \"idClient\": {{clientId}} }, \"vehicule\": { \"idVehicule\": {{vehiculeId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/reservations",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"reservations"
+								"agences"
 							]
 						}
 					},
@@ -884,7 +838,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"Sami\", \"role\": \"AGENT\", \"agence\": { \"idAgence\": {{agenceId}} } }",
+							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"Sami\", \"role\": \"AGENT\", \"idAgence\": {{agenceId}} }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -924,7 +878,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"Iyed\", \"role\": \"AGENT\", \"agence\": { \"idAgence\": {{agenceId}} } }",
+							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"Iyed\", \"role\": \"AGENT\", \"idAgence\": {{agenceId}} }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -983,7 +937,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"\", \"role\": \"AGENT\", \"agence\": { \"idAgence\": {{agenceId}} } }",
+							"raw": "{ \"nom\": \"Ben Ali\", \"prenom\": \"\", \"role\": \"AGENT\", \"idAgence\": {{agenceId}} }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1001,212 +955,18 @@
 							]
 						}
 					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Vehicules",
-			"item": [
-				{
-					"name": "Lister les vehicules",
+					"response": [],
 					"event": [
 						{
 							"listen": "test",
 							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
-								],
 								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Consulter une vehicule inexistante",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
 								"exec": [
-									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
-								],
-								"type": "text/javascript",
-								"packages": {}
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
 							}
 						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules/9999",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules",
-								"9999"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer une vehicule",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.environment.set(\"vehiculeId\", pm.response.json().idVehicule);"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Kia\", \"modele\": \"Picanto\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": 80, \"statut\": \"DISPONIBLE\",\r\n  \"agence\": { \"idAgence\": {{agenceId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Modifier une vehicule",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
-									""
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Nissan\", \"modele\": \"Juke\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": 80, \"statut\": \"DISPONIBLE\",\r\n  \"agence\": { \"idAgence\": {{agenceId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules",
-								"{{vehiculeId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Supprimer  une vehicule",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules",
-								"{{vehiculeId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer une vehicule (refusé)",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Kia\", \"modele\": \"Picanto\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": -5, \"statut\": \"DISPONIBLE\",\r\n  \"agence\": { \"idAgence\": {{agenceId}} } }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/vehicules",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"vehicules"
-							]
-						}
-					},
-					"response": []
+					]
 				}
 			]
 		},
@@ -1385,14 +1145,52 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Créer un Equipement (refusé)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/equipements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"equipements"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"libelle\": \"\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
 				}
 			]
 		},
 		{
-			"name": "Agences",
+			"name": "Clients",
 			"item": [
 				{
-					"name": "Lister les agences",
+					"name": "Lister les clients",
 					"event": [
 						{
 							"listen": "test",
@@ -1409,27 +1207,58 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/api/agences",
+							"raw": "{{baseUrl}}/api/clients",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"agences"
+								"clients"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Créer une agence",
+					"name": "Consulter un client inexistant",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clients/9999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"clients",
+								"9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer un client",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.environment.set(\"agenceId\", pm.response.json().idAgence);"
+									"pm.environment.set(\"clientId\", pm.response.json().idClient);"
 								],
 								"type": "text/javascript",
 								"packages": {}
@@ -1441,7 +1270,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"AutoLoc Tunis\", \"ville\": \"Tunis\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
+							"raw": "{ \"nom\": \"Trabelsi\", \"prenom\": \"Amine\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"22000000\" }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1449,20 +1278,20 @@
 							}
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/agences",
+							"raw": "{{baseUrl}}/api/clients",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"agences"
+								"clients"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Modifier une agence",
+					"name": "Modifier un client",
 					"event": [
 						{
 							"listen": "test",
@@ -1481,7 +1310,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{ \"nom\": \"AutoLoc Tunis\", \"ville\": \"Bizerte\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
+							"raw": "{ \"nom\": \"Trabelsi\", \"prenom\": \"Imen\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"95600302\" }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1489,14 +1318,736 @@
 							}
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/agences/{{agenceId}}",
+							"raw": "{{baseUrl}}/api/clients/{{clientId}}",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"api",
-								"agences",
-								"{{agenceId}}"
+								"clients",
+								"{{clientId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer un client (refusé)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"nom\": \"\", \"prenom\": \"\", \"email\": \"amine{{$randomInt}}@mail.tn\",\r\n  \"telephone\": \"22000000\" }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/clients",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"clients"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Vehicules",
+			"item": [
+				{
+					"name": "Lister les vehicules",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consulter une vehicule inexistante",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules/9999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules",
+								"9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une vehicule",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
+									"pm.environment.set(\"vehiculeId\", pm.response.json().idVehicule);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Kia\", \"modele\": \"Picanto\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": 80, \"statut\": \"DISPONIBLE\",\r\n  \"idAgence\": {{agenceId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier une vehicule",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Nissan\", \"modele\": \"Juke\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": 80, \"statut\": \"DISPONIBLE\",\r\n  \"idAgence\": {{agenceId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules",
+								"{{vehiculeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une vehicule (refusé)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"immatriculation\": \"{{$randomInt}}TU2026\", \"marque\": \"Kia\", \"modele\": \"Picanto\",\r\n  \"categorie\": \"CITADINE\", \"tarifJournalier\": -5, \"statut\": \"DISPONIBLE\",\r\n  \"idAgence\": {{agenceId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Maintenances",
+			"item": [
+				{
+					"name": "Lister les maintenances",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consulter une maintenance inexistante",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances/9999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances",
+								"9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer un maintenance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
+									"pm.environment.set(\"maintenanceId\", pm.response.json().idMaintenance);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2026-11-01\", \"dateFin\": \"2026-11-03\", \"description\": \"Vidange\",\r\n  \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier une maintenance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2026-11-01\", \"dateFin\": \"2026-11-03\", \"description\": \"Visite\",\r\n  \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances/{{maintenanceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances",
+								"{{maintenanceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Supprimer  une maintenance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances/{{maintenanceId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances",
+								"{{maintenanceId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une maintenance (refusé, dates incohérentes)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2026-11-10\", \"dateFin\": \"2026-11-03\", \"description\": \"Vidange\", \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/maintenances",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"maintenances"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Reservations",
+			"item": [
+				{
+					"name": "Lister les reservations",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consulter une reservation inexistante",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/9999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"9999"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une reservation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
+									"pm.environment.set(\"reservationId\", pm.response.json().idReservation);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2027-03-10\", \"dateFin\": \"2027-03-15\", \"statut\": \"EN_ATTENTE\",\r\n  \"idClient\": {{clientId}}, \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Modifier une reservations",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2027-03-10\", \"dateFin\": \"2027-03-20\", \"statut\": \"EN_ATTENTE\",\r\n  \"idClient\": {{clientId}}, \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"{{reservationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Supprimer  une reservation",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations",
+								"{{reservationId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Créer une reservation (refusé, dates incohérentes)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"dateDebut\": \"2027-03-15\", \"dateFin\": \"2027-03-10\", \"statut\": \"EN_ATTENTE\", \"idClient\": {{clientId}}, \"idVehicule\": {{vehiculeId}} }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/reservations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"reservations"
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Suppressions (à la fin)",
+			"item": [
+				{
+					"name": "Supprimer  une vehicule",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"vehicules",
+								"{{vehiculeId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Supprimer  un client",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/clients/{{clientId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"clients",
+								"{{clientId}}"
 							]
 						}
 					},
@@ -1528,211 +2079,6 @@
 								"api",
 								"agences",
 								"{{agenceId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Consulter une agence inexistante",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/agences/9999",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"agences",
-								"9999"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer une agence invalide",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"nom\": \"\", \"ville\": \"Tunis\", \"adresse\": \"Av. Habib Bourguiba\", \"telephone\": \"71000000\" }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/agences",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"agences"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Paiements",
-			"item": [
-				{
-					"name": "Lister les paiements",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/paiements",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"paiements"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Consulter un paiement inexistant",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{baseUrl}}/api/paiements/9999",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"paiements",
-								"9999"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer un paiement (refusé)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 405\", () => pm.response.to.have.status(405));"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{ \"montant\": 100.00, \"datePaiement\": \"2026-11-02\", \"modePaiement\": \"CARTE\" }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/paiements",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"paiements"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Créer un contrat avec ses paiements",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Statut 201\", () => pm.response.to.have.status(201));\r",
-									"pm.test(\"2 paiements\", () => pm.expect(pm.response.json().paiements.length).to.eql(2));\r",
-									"pm.environment.set(\"contratId\", pm.response.json().idContrat);\r",
-									"pm.environment.set(\"paiementId\", pm.response.json().paiements[0].idPaiement);"
-								],
-								"type": "text/javascript",
-								"packages": {}
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\r\n  \"dateSignature\": \"2026-11-02\",\r\n  \"montantTotal\": 480.00,\r\n  \"valide\": true,\r\n  \"paiements\": [\r\n    { \"montant\": 150.00, \"datePaiement\": \"2026-11-02\", \"modePaiement\": \"CARTE\" },\r\n    { \"montant\": 330.00, \"datePaiement\": \"2026-11-06\", \"modePaiement\": \"VIREMENT\" }\r\n  ]\r\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/contrats",
-							"host": [
-								"{{baseUrl}}"
-							],
-							"path": [
-								"api",
-								"contrats"
 							]
 						}
 					},
